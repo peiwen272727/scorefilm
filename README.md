@@ -1,6 +1,6 @@
 # 谱映 ScoreFilm
 
-[打开网页应用](https://peiwen272727.github.io/scorefilm/) · [示例乐谱](./static/example.pdf) · [示例对谱视频](./static/example.mp4)
+[打开网页应用](https://peiwen272727.github.io/scorefilm/) · [Codex 技能](#codex-技能) · [示例乐谱](./static/example.pdf) · [示例对谱视频](./static/example.mp4)
 
 将本地演唱或演奏视频转成 **PDF 乐谱** 和 **1080p 原声同步对谱视频**。在浏览器内完成分析、合成与核对，不需要账号、API 密钥或后端服务器。
 
@@ -14,6 +14,26 @@
 4. 在结果页翻阅乐谱、播放对谱视频，下载需要的文件。刷新或关闭页面会释放本次结果。
 
 可直接点击「微光练习曲」体验钢琴二声部示例。页面使用浏览器从本站获取的脚本、字体、模型和示例文件。用户选择的音视频不会发往服务器。此仓库只包含自制演示素材。
+
+## Codex 技能
+
+[查看技能源码](./skills/choir-score-sync) · [下载技能 ZIP](https://github.com/peiwen272727/scorefilm/releases/download/choir-score-sync-v1.0.0/choir-score-sync.zip) · [版本说明](https://github.com/peiwen272727/scorefilm/releases/tag/choir-score-sync-v1.0.0)
+
+如果你使用 Codex，可以安装 `choir-score-sync`，在本机分析视频、按声部校订乐谱，并从同一份谱面导出 PDF 和对谱视频。网页可以独立使用，无需安装此技能。
+
+**安装**　在 Codex 对话里发送下面这句话。
+
+```text
+请用 $skill-installer 安装 https://github.com/peiwen272727/scorefilm/tree/main/skills/choir-score-sync
+```
+
+也可以下载 ZIP，解压后把包含 `SKILL.md` 的 `choir-score-sync` 文件夹放进 `$CODEX_HOME/skills/`，默认路径为 `~/.codex/skills/`。下一轮对话中，附上音乐视频并发送以下指令。
+
+```text
+用 $choir-score-sync 给这段演唱视频扒谱。请听校各声部，保留原声，生成逐音高亮的完整 MP4 和配套 PDF 乐谱，并逐帧核对。
+```
+
+**运行环境**　需要 Python 3.11+、NumPy、Pillow、支持 libx264 的 FFmpeg 7+ 和中文字体。导出 PDF 需 ReportLab。安装 ONNX Runtime 可启用随包提供的 Basic Pitch 模型。详见[依赖与环境检查](./skills/choir-score-sync/references/runtime.md)和[听校与谱面格式](./skills/choir-score-sync/references/score.md)。
 
 ## 输出和核对
 

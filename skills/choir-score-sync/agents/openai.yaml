@@ -1,0 +1,4 @@
+interface:
+  display_name: "音乐视频扒谱与同步对谱"
+  short_description: "从现场音乐视频听写多声部乐谱，保留原声逐音高亮并逐帧核验"
+  default_prompt: "用 $choir-score-sync 把这个音乐视频做成完整的原声同步对谱视频，按实际声部逐音高亮并核对全片。"
