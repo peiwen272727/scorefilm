@@ -1,6 +1,8 @@
 import { ALL_FORMATS, AudioBufferSink, AudioSampleSink, AudioSampleSource, BlobSource, BufferTarget, CanvasSource,
   EncodedAudioPacketSource, EncodedPacketSink, Input, Mp4OutputFormat, Output, VideoSampleSink, canEncodeAudio, canEncodeVideo } from 'mediabunny'
 
+import { audioEnd, limitDuration } from './audio-end.js'
+
 const rate=22050
 const sourceOf=file=>new Input({formats:ALL_FORMATS,source:new BlobSource(file)})
 const pause=()=>new Promise(ok=>setTimeout(ok,0))
@@ -30,7 +32,8 @@ export async function openMedia(file,{signal,progress=()=>{}}={}){
       }
       progress(Math.max(0,stop/pcm.length),'decode')
     }
-    return {video,audio,origin,duration,pcm,width:await video.getDisplayWidth(),height:await video.getDisplayHeight(),close:()=>input.dispose()}
+    const trimEnd=await audio.getCodec()==='aac' ? await audioEnd(file) : null
+    return {video,audio,origin,duration,trimEnd,pcm,width:await video.getDisplayWidth(),height:await video.getDisplayHeight(),close:()=>input.dispose()}
   }catch(err){input.dispose();throw err}
 }
 
@@ -43,11 +46,17 @@ function canvas(width,height,read=false){
 async function writeAudio(media,audio,copy,signal){
   if(copy){
     let config={decoderConfig:await media.audio.getDecoderConfig()}
-    for await(const p of packets(media.audio)){
-      signal?.throwIfAborted()
-      await audio.add(p.clone({timestamp:p.timestamp-media.origin}),config)
+    let last
+    async function send(p,duration){
+      await audio.add(p.clone({timestamp:p.timestamp-media.origin,duration}),config)
       config=undefined
     }
+    for await(const p of packets(media.audio)){
+      signal?.throwIfAborted()
+      if(last)await send(last,last.duration)
+      last=p
+    }
+    if(last)await send(last,limitDuration(last,media.trimEnd))
   }else{
     for await(const sample of new AudioSampleSink(media.audio).samples()){
       try{
