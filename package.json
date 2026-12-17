@@ -1,0 +1,19 @@
+{
+  "name": "scorefilm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turn a performance into sheet music and a synchronized score video, in your browser.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mediabunny": "1.66.8",
+    "onnxruntime-web": "1.24.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4"
+  }
+}

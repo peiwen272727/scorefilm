@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f9fe">
+<meta name="description" content="在浏览器中将演奏、演唱视频转为五线谱和简谱，导出 PDF 乐谱与原声逐音高亮对谱视频。">
+<title>谱映 ScoreFilm · 视频转乐谱</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="./" class="brand"><img src="./mark.svg" width="37" height="37" alt="">谱映 <b>ScoreFilm</b></a>
+<nav><button class="link" id="help"><i data-i="book"></i> 使用指南</button><span class="divider"></span><a class="link" href="https://github.com/peiwen272727/scorefilm" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库"><i data-i="github"></i><span>GitHub</span><i data-i="external"></i></a></nav>
+</div></header>
+<main class="wrap">
+<section class="intro">
+ <h1>视频转乐谱 <svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true"><path d="M3 15v3m7-8v13m7-17v20m7-14v8m7-17v26m7-21v16m7-12v8m7-10v12m7-8v4"/></svg></h1>
+ <p>将演唱或演奏视频转成乐谱，跟着原声逐音核对。</p>
+</section>
+<section class="workbench" id="workspace">
+ <div class="panel upload" id="drop">
+  <input type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" hidden id="input">
+  <div id="empty">
+   <img class="art" src="./art.svg" alt="" width="344" height="177" draggable="false">
+   <h2>拖放视频到这里</h2>
+   <p>支持 MP4、MOV、WebM 等常用格式</p>
+   <button class="primary choose" id="choose"><i data-i="upload"></i> 选择视频</button>
+  </div>
+  <div id="loaded" hidden>
+   <div class="source-box"><video id="source" playsinline controls preload="metadata"></video><div id="video-fallback" hidden><i data-i="film"></i> 已选择本地视频</div></div>
+   <div class="file-meta"><i data-i="film"></i><div><strong id="filename"></strong><small id="filedetails"></small></div>
+     <button class="link" id="replace">更换</button><button class="icon" id="remove" aria-label="移除视频" title="移除视频"><i data-i="close"></i></button>
+   </div>
+  </div>
+  <p class="privacy"><i data-i="shield"></i> 全程在本机处理，视频不会上传到服务器</p>
+ </div>
+ <form class="panel settings" id="settings">
+  <h2><i data-i="settings"></i> 转谱设置</h2>
+  <div class="fields">
+   <label>声部模式<span class="select"><i data-i="voices"></i><select name="parts" id="parts">
+     <option value="auto">自动识别声部</option><option value="1">单声部 · 主旋律</option><option value="2">二声部 · 高低声部</option><option value="3">三声部 · 高中低声部</option><option value="4">四声部 · SATB 合唱</option>
+   </select></span></label>
+   <div class="pair">
+     <label>拍号<span class="select"><select name="beats" id="beats"><option value="4">4/4 拍</option><option value="3">3/4 拍</option><option value="2">2/4 拍</option><option value="5">5/4 拍</option><option value="6">6/4 拍</option></select></span></label>
+     <label>速度 <span class="unit">BPM</span><input type="number" id="bpm" min="20" max="300" step="1" placeholder="自动检测" inputmode="numeric"></label>
+   </div>
+   <fieldset><legend>导出内容</legend>
+     <label class="check"><input type="checkbox" id="wantPdf" checked><span></span><i data-i="sheet"></i> 乐谱 <small>PDF</small></label>
+     <label class="check"><input type="checkbox" id="wantMovie" checked><span></span><i data-i="film"></i> 同步对谱视频 <small>MP4</small></label>
+   </fieldset>
+  </div>
+  <button class="primary submit" id="submit" type="submit"><i data-i="spark"></i> 开始转谱</button>
+ </form>
+</section>
+<section id="busy" class="panel" hidden>
+ <div class="busy-art"><img src="./mark.svg" alt=""></div>
+ <h2 id="task-name">正在读取视频</h2>
+ <p class="taskfile"></p>
+ <div class="meter"><div id="fill"></div></div>
+ <div class="meter-info"><span id="stage"></span><b id="percent"></b></div>
+ <p class="tip">请保持此页面打开，处理速度取决于视频时长和设备性能。</p>
+ <button class="secondary" id="cancel">取消处理</button>
+</section>
+<div hidden class="notice" id="message" role="alert"><i data-i="info"></i><span></span><button class="icon" aria-label="关闭提示"><i data-i="close"></i></button></div>
+<section id="result" class="panel" hidden>
+ <div class="player"><video controls playsinline id="output-video" hidden></video><div id="output-pdf" hidden></div></div>
+ <div class="summary">
+  <div class="success"><i data-i="ok"></i> 转谱完成</div>
+  <h2 id="song"></h2>
+  <div id="facts"></div>
+  <p id="quality"></p>
+  <p class="tip">乐谱为自动听写初稿。合唱内声部和密集伴奏可能有误，请对照原声复核。</p>
+  <div class="downloads">
+   <button id="previewPDF" class="secondary"><i data-i="sheet"></i> 预览乐谱</button>
+   <a class="secondary" id="getPDF" download><i data-i="download"></i> 下载 PDF</a>
+   <a class="primary" id="getMovie" download><i data-i="download"></i> 下载对谱视频</a>
+  </div>
+  <div class="reset-row"><button class="link" id="adjust"><i data-i="settings"></i> 调整设置</button><button class="link" id="restart"><i data-i="plus"></i> 新的视频</button></div>
+ </div>
+</section>
+<section class="sample panel" id="sample">
+ <button class="cover" aria-label="播放示例"><img src="./sample.svg" alt=""><span><i data-i="play"></i></span></button>
+ <div class="sample-title"><div><strong>微光练习曲</strong><em>示例</em></div><p>钢琴二声部 <span>·</span> 00:12</p></div>
+ <div id="wave" aria-hidden="true"></div>
+ <div class="sample-actions"><button class="secondary" id="demo-pdf"><i data-i="sheet"></i> 查看乐谱</button><button class="secondary" id="demo-play"><i data-i="play"></i> 播放对谱</button></div>
+</section>
+<noscript>此应用需要在浏览器中启用 JavaScript。</noscript>
+</main>
+<footer class="wrap"><span>谱映 ScoreFilm</span><span>建议使用桌面版 Chrome 或 Edge</span></footer>
+<dialog id="dialog"><div class="dialog-top"><h2></h2><button class="icon" aria-label="关闭"><i data-i="close"></i></button></div><div id="dialog-content"></div></dialog>
+<template id="guide">
+ <article>
+  <h3>1　选择演唱或演奏视频</h3><p>拖入文件或点击「选择视频」。录音越清晰，音高与节拍越容易识别。建议使用新版桌面 Chrome 或 Edge，优先选择 H.264 视频、AAC 音频的 MP4 文件。</p>
+  <h3>2　选择声部和节拍</h3><p>默认根据声音估计声部数量。只想看主旋律可指定单声部，混声合唱可选择 SATB。拍号默认 4/4，知道曲速时可填写 BPM。自动分析会把伴奏也当成音符候选。</p>
+  <h3>3　开始转谱，预览并保存</h3><p>PDF 包含五线谱和简谱。同步视频保留原画面与声音，橙圈标记发声音符，青框表示休止。生成后会解码检查逐帧标记。这个检查无法判定听写的每个音是否正确。</p>
+  <h3>关于结果和隐私</h3><p>自动初稿按十六分音符划分谱面，不自动填歌词。变拍、连音和重叠人声需听辨复核。音视频只在当前浏览器处理，长视频可能占用较多内存。刷新或关闭网页前请保存结果。</p>
+ </article>
+</template>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
